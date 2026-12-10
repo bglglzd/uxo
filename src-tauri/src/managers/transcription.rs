@@ -582,6 +582,11 @@ impl TranscriptionManager {
                 let model_options = ModelOptions {
                     backend,
                     device,
+                    // Keep the 0.2.x behaviour: copy weights into memory. A
+                    // mapped model file is locked on Windows (delete/replace
+                    // fails while loaded) and raises SIGBUS on Unix if it is
+                    // truncated in place.
+                    no_mmap: true,
                     ..Default::default()
                 };
                 let model = Model::load_with(&model_path, &model_options).map_err(|e| {
