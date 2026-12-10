@@ -1283,7 +1283,16 @@ impl TranscriptionManager {
             let mut model_detected_language: Option<String> = None;
             if let LoadedEngine::TranscribeCpp(session) = &engine {
                 let model = session.model();
-                let caps = model.capabilities()?;
+                let caps = match model.capabilities() {
+                    Ok(caps) => caps,
+                    Err(error) => {
+                        // The engine was taken out of the slot above: put it
+                        // back before failing, or the model is silently unloaded.
+                        let message = format!("Failed to read model capabilities: {error}");
+                        self.return_engine(engine, &active_model);
+                        return Err(anyhow::anyhow!(message));
+                    }
+                };
                 let model_takes_initial_prompt = model.supports(Feature::InitialPrompt);
                 model_is_whisper = model.arch() == "whisper";
                 model_supports_translate = caps.supports_translate;
