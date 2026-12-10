@@ -32,7 +32,7 @@ bun run format:check
 
 ### What this build contains
 
-The Windows x64 Cargo target uses `transcribe-cpp` 0.2.x with `default-features = false`. It statically links the optimized Whisper CPU backend into `uxo.exe` and does not build Vulkan, CUDA, or dynamic ggml backend DLLs. ONNX models use Microsoft's official x64 CPU package for ONNX Runtime 1.24.2, linked dynamically and shipped beside the executable. A Vulkan SDK and CUDA Toolkit are therefore not required.
+The Windows x64 Cargo target uses `transcribe-cpp` 0.6.x with `default-features = false`. It statically links the optimized Whisper CPU backend into `uxo.exe` and does not build Vulkan, CUDA, or dynamic ggml backend DLLs. ONNX models use Microsoft's official x64 CPU package for ONNX Runtime 1.24.2, linked dynamically and shipped beside the executable. A Vulkan SDK and CUDA Toolkit are therefore not required.
 
 This is intentional: CPU inference keeps the discrete GPU available to a game and avoids native driver/backend packaging while the product is being stabilized.
 
@@ -183,7 +183,7 @@ try {
   $env:UXO_VC_REDIST_DIRS = $vcRedistDirs
   $env:PATH = "$ortLib;$(Split-Path $vsNinja);$env:PATH"
 
-  # Keep TMP intact. transcribe-cpp-sys 0.2.x checks LOCALAPPDATA and TEMP,
+  # Keep TMP intact. transcribe-cpp-sys 0.6.x checks LOCALAPPDATA and TEMP,
   # but not TMP, when deciding whether to build through its NTFS junction.
   Remove-Item Env:LOCALAPPDATA -ErrorAction SilentlyContinue
   Remove-Item Env:TEMP -ErrorAction SilentlyContinue
@@ -284,7 +284,7 @@ Dynamic linkage here does not enable GPU inference. UXO enables `transcribe-rs`'
 
 ### Why the environment workaround is needed
 
-`transcribe-cpp-sys` 0.2.x normally creates a short NTFS junction under `%LOCALAPPDATA%\tcs` (or `%TEMP%\tcs`) and asks CMake to build through it. That protects deeply nested Vulkan builds from Windows `MAX_PATH` limits.
+`transcribe-cpp-sys` 0.6.x normally creates a short NTFS junction under `%LOCALAPPDATA%\tcs` (or `%TEMP%\tcs`) and asks CMake to build through it. That protects deeply nested Vulkan builds from Windows `MAX_PATH` limits.
 
 On the verified Windows toolchain, CMake compiler probes executed through that junction could fail before compilation with missing `build.ninja`, `Makefile`, or `VCTargetsPath.lastbuildstate` files. UXO's Windows backend is CPU-static and does not have Vulkan's deeply nested shader-generator build, so it can safely use Cargo's normal `OUT_DIR` instead.
 
